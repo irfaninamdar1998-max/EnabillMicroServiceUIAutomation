@@ -1,0 +1,3 @@
+CreditNote=CN/2026/00309
+                     Amount=19.55
+                     Customer=MMJ LOGISTICS

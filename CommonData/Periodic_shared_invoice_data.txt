@@ -1,0 +1,3 @@
+InvoiceNo=INV/2025/01412
+Amount=920
+Customer=Pratibha

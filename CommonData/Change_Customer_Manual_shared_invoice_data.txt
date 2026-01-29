@@ -1,0 +1,3 @@
+InvoiceNo=INV/2025/01417
+                 Amount=4370
+                 Customer=MMJ LOGISTICS

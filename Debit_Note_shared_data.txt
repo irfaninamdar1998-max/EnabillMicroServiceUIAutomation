@@ -1,0 +1,3 @@
+DebitNote=DN/2025/00445
+                     Amount=19.55
+                     Customer=MMJ LOGISTICS
