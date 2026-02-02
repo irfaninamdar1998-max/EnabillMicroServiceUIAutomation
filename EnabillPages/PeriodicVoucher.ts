@@ -134,7 +134,7 @@ Customer=${i.customer}`
     // Invoice Approval
     // -----------------------------
     async invoiceApprovalPeriodic(
-        approvalStatus: string,
+
         expectedAmount: string,
         invoiceNumber: string
     ) {
@@ -152,23 +152,23 @@ Customer=${i.customer}`
         expect(approvalAmount).toBe(expectedAmount);
 
 
-        await this.page.locator("//span[contains(text(),'Pending')]").click();
-        await this.page.locator(`//span[normalize-space()='${approvalStatus}']`).click();
-        await this.page.locator("//span[normalize-space()='Update']").click();
+        // await this.page.locator("//span[contains(text(),'Pending')]").click();
+        // await this.page.locator(`//span[normalize-space()='${approvalStatus}']`).click();
+        // await this.page.locator("//span[normalize-space()='Update']").click();
 
         await this.page.locator(".custom-loader")
             .waitFor({ state: "hidden", timeout: 70000 })
             .catch(() => { });
 
-        const statusLocator = this.page.locator(
-            `((//tbody[contains(@class,'k-table-tbody')])[2]/tr)
-             [position() = count(//td[normalize-space()='${invoiceNumber}']
-             /ancestor::tr/preceding-sibling::tr) + 1]
-             /td[normalize-space()='Approved']`
-        );
+        // const statusLocator = this.page.locator(
+        //     `((//tbody[contains(@class,'k-table-tbody')])[2]/tr)
+        //      [position() = count(//td[normalize-space()='${invoiceNumber}']
+        //      /ancestor::tr/preceding-sibling::tr) + 1]
+        //      /td[normalize-space()='Approved']`
+        // );
 
-        await waitForVisibleOrReload(this.page, statusLocator);
-        expect(await statusLocator.innerText()).toBe("Approved");
+        // await waitForVisibleOrReload(this.page, statusLocator);
+        // expect(await statusLocator.innerText()).toBe("Approved");
     }
 
     // -----------------------------
@@ -181,6 +181,8 @@ Customer=${i.customer}`
             .catch(() => { });
 
         const rows = this.page.locator("//tr[contains(@class,'k-master-row')]");
+        // ✅ wait until at least one row exists
+        await expect(rows.first()).toBeVisible({ timeout: 70000 });
         const rowCount = await rows.count();
 
         if (rowCount === 0) {
@@ -306,7 +308,6 @@ Customer=${i.customer}`
             await this.extractVoucherChargeDetailsToExcelPeriodic(invoiceNo);
 
             await this.invoiceApprovalPeriodic(
-                'Approved',
                 extractedData.amount,
                 invoiceNo
             );

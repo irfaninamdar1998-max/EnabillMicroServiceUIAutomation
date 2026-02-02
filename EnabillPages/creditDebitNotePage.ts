@@ -146,6 +146,8 @@ export class CreditDebitPage {
         await this.page.getByText('Pending', { exact: true }).click();
         await this.page.getByText('Approved', { exact: true }).click();
         await this.page.locator("//span[normalize-space()='Update']").click();
+        await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
+
     }
 
 
@@ -303,15 +305,12 @@ export class CreditDebitPage {
         console.log('Grand Total:', grandTotalValue);
     }
 
-
-
     //////////////////////////////////////////////////////////////////////////////////
 
     // =========================================================
     // 1️⃣ NORMAL CHARGE VALIDATION
     // =========================================================
     async verifyNormalChargeCalculations(testInfo: TestInfo): Promise<number[]> {
-
 
         const amounts = this.page.locator(
             "//kendo-numerictextbox[@formcontrolname='Amount']//input[@role='spinbutton']"
@@ -525,8 +524,13 @@ export class CreditDebitPage {
     }[]> {
 
         await this.page.locator('.custom-loader')
-            .waitFor({ state: 'hidden', timeout: 30000 })
+            .waitFor({ state: 'hidden', timeout: 70000 })
             .catch(() => { });
+
+        await this.page.waitForSelector(
+            "//table[contains(@class,'k-grid-table')]//tr[contains(@class,'k-master-row')]",
+            { timeout: 60000 }
+        );
 
         await this.page.waitForSelector("//h2[normalize-space()='Credit/Debit Note Workflow']");
 

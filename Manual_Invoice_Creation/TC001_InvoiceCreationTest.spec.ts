@@ -7,7 +7,7 @@ import { InvoiceWorkflowPage } from "../EnabillPages/InvoiceWrokflow";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-test('Manual Invoice Creation Test', async ({ page }) => {
+test('Verify manual invoice is created successfully', async ({ page }) => {
 
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);

@@ -7,7 +7,7 @@ const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/Logi
 
 
 
-test('Receipt Creation Test', async ({ page }) => {
+test('Verify settlement creation with receipt and auto-generated invoice', async ({ page }) => {
 
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);

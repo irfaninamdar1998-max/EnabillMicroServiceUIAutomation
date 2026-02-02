@@ -2,19 +2,21 @@ import test from "@playwright/test";
 import { loginpage } from "../EnabillPages/loginpage";
 import { NavigationPage } from "../EnabillPages/NavigationPage";
 import { CreditDebitPage } from "../EnabillPages/creditDebitNotePage";
+const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-test('Jeddah Debit Note Creation', async ({ page, }, testInfo) => {
-    const loginPage = new loginpage(page);
+
+test('Verify Debit NOte is created successfully', async ({ page, }, testInfo) => {
+    const login = new loginpage(page);
     const navigation = new NavigationPage(page);
-    const CNDN = new CreditDebitPage(page)
+    const CNDN = new CreditDebitPage(page);
 
-    await loginPage.UserNamePassword(
-        'irfan.inamdar',
-        'Pass@123',
-        'User Management System',
-        'Navigate Login To Micriservice page'
-    );
+    await login.UserNamePassword(
+        loginTestData.username,
+        loginTestData.Password,
+        loginTestData.UserManagement,
+        'Navigate Login To Micriservice page1');
+
     await navigation.chnagesite();
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Credit/Debit Note")

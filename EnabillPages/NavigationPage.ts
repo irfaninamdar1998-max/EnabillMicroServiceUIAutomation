@@ -41,7 +41,9 @@ export class NavigationPage {
             },
             async () => {
                 // Second element: Wait for expected title
-                await expect.soft(this.page.getByRole('heading', { name: 'Authorization in Progress...' })).toBeVisible();
+                await expect(
+                    this.page.getByRole('heading', { name: 'Authorization in Progress...' })
+                ).toBeVisible({ timeout: 60000 });
 
             },
             'Check Navigation From Home To Invoce and receipting',

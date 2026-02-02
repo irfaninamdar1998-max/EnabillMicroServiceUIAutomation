@@ -8,7 +8,7 @@ import { readAllCreditNote } from "../utils/readSharedCreditNoteData";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-test('Credit Note Creation', async ({ page }, testInfo) => {
+test('Verify credit note creation using debit note reference invoice with full credit', async ({ page }, testInfo) => {
 
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);

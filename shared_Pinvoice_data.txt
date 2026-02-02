@@ -1,3 +1,0 @@
-InvoiceNo=INV/2025/01367
-Amount=920
-Customer=Pratibha

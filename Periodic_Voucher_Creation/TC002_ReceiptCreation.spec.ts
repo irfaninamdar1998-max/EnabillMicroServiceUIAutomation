@@ -6,8 +6,7 @@ import { readAllSharedInvoices } from "../utils/readSharedInvoiceData";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-
-test('Receipt Creation Test', async ({ page }) => {
+test('Verify settlement with receipt for periodically generated invoice', async ({ page }) => {
 
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);

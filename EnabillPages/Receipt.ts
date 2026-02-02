@@ -77,7 +77,6 @@ export class ReceiptCreationPage {
         const receiptNumber = await this.page.locator("//kendo-textbox[@formcontrolname='VoucherNo']//input").inputValue();
         console.log("Receipt Number Created: " + receiptNumber);
         await this.page.locator("//span[normalize-space()='Approve']").click();
-        await this.page.waitForTimeout(2000);
     }
 
 

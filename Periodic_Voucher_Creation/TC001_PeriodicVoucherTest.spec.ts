@@ -8,7 +8,7 @@ const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/Logi
 
 
 
-test('Periodic Voucher Creation', async ({ page, }, testInfo) => {
+test('Verify periodic voucher is created successfully', async ({ page, }, testInfo) => {
 
     const login = new loginpage(page);
     const loginPage = new loginpage(page);
@@ -37,7 +37,7 @@ test('Periodic Voucher Creation', async ({ page, }, testInfo) => {
 
     await navigation.SearchNavigationPage("Periodic Invoice Request");
     await periodicVoucher.navigateToPeriodicVoucher();
-    await periodicVoucher.OpenPeriodicCharges("Pratibha");
+    await periodicVoucher.OpenPeriodicCharges("MMJ LOGISTICS");
     // await periodicVoucher.SearchTriggersThroughBooking("1667775555586");
     await periodicVoucher.SelectAllTrigger();
     await periodicVoucher.SubmitPeriodicCharges();

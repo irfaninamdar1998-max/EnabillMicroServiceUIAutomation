@@ -8,7 +8,7 @@ import { readAllDebitNote } from "../utils/readSharedDebitNoteData";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-test('Settlemnt Test 01', async ({ page }) => {
+test('Verify settlement with debit and credit note', async ({ page }) => {
 
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);

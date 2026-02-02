@@ -6,7 +6,7 @@ import { readAllSharedInvoices } from "../utils/readSharedInvoiceData";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-test('Credit Note Creation', async ({ page }, testInfo) => {
+test('Create full credit note using manually generated invoice reference', async ({ page }, testInfo) => {
 
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);

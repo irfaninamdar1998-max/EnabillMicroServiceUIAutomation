@@ -7,7 +7,7 @@ import { AutoInvoicePage } from "../EnabillPages/AutoInvoicePage";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-test('Auto Invoice Creation Test', async ({ page }) => {
+test('Verify auto invoice is created successfully', async ({ page }) => {
 
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);
@@ -29,6 +29,6 @@ test('Auto Invoice Creation Test', async ({ page }) => {
     await autoinvoice.selectprocessibleventForAutoInvoice();
     await autoinvoice.saveAutoInvoiceCreation();
 
-    const invoiceDetails = await invoice.processAllGeneratedInvoices("CommonData/shared_auto_invoice_data.txt");
+    const invoiceDetails = await autoinvoice.processGeneratedAutoInvoice("CommonData/shared_auto_invoice_data.txt");
 
 });
