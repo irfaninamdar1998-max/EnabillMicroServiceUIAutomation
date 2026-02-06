@@ -7,7 +7,6 @@ const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/Logi
 
 
 
-
 test('Verify periodic voucher is created successfully', async ({ page, }, testInfo) => {
 
     const login = new loginpage(page);
@@ -31,7 +30,7 @@ test('Verify periodic voucher is created successfully', async ({ page, }, testIn
     await invoice.CheckCustomer("MMJ LOGISTICS");
     await periodicVoucher.ParkChargesPeriodicly();
     await invoice.goToInvoiceDetails();
-    await invoice.CaluculateChargesOnAdvanceScreen();
+    await invoice.CaluculateChargesOnAdvanceScreen1();
     await invoice.submitCharges();
 
 

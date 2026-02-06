@@ -6,7 +6,6 @@ import * as path from 'path';
 import { waitForVisibleOrReload } from "./CommonPage";
 
 
-
 export let InvoiceContext = {
     invoiceNo: '',
     amount: '',
@@ -20,20 +19,17 @@ export class InvoiceCreationPage {
         this.page = page;
     }
 
-
     // ✅ KEEP HELPER METHODS HERE
     private toNumber(value: string | null): number {
         if (!value) return 0;
         return Number(value.replace(/,/g, '').trim()) || 0;
     }
-
     // Navigate To Invoice Creation Page
     async navigateToInvoiceCreationPage(Title: string) {
         await this.page.getByRole('link', { name: 'Manual Invoice Request' }).click();
         await expect(this.page).toHaveTitle(Title);
         await this.page.locator("//button[normalize-space()='Add']").click();
     }
-
 
     // Select Customer
     async selectCustomer(CustomerName: string) {
@@ -50,11 +46,26 @@ export class InvoiceCreationPage {
     }
 
 
+    async checkTriggers() {
+        await expect(this.page.locator("(//td[text()=' No records available. '])[1]")).toBeVisible({ timeout: 7000 });
+    }
 
     // Select event and go to details
     async selectEventAndGoToDetails(description: string, CustomerName: string) {
         await this.page.locator("//button[normalize-space()='Show pending events']").click();
         await expect(this.page.locator(`//tbody/tr[1]/td[text()='${CustomerName}']`)).toBeVisible();
+        await this.page.locator("(//input[@type='checkbox'])[1]").click();
+        await this.page.locator("//button[normalize-space()='Add']").click();
+
+        await this.page.locator("//kendo-textbox[@formcontrolname='Description']//input").fill(description);
+
+        await this.page.locator("//span[normalize-space()='Next']").click();
+    }
+
+    // Select event and go to details
+    async selectEventAndGoToDetails1(description: string) {
+        await this.page.locator("//button[normalize-space()='Show pending events']").click();
+        await this.page.waitForTimeout(2000);
         await this.page.locator("(//input[@type='checkbox'])[1]").click();
         await this.page.locator("//button[normalize-space()='Add']").click();
 
@@ -70,7 +81,6 @@ export class InvoiceCreationPage {
         await expect.soft(this.page.getByText('Bill Now', { exact: true })).toBeVisible({ timeout: 60000 });
         await this.page.locator("//span[normalize-space()='Next']").click();
     }
-
 
     // Invoice generated Screen
     async extractAndSaveInvoiceData(sharedFilePath: string): Promise<{
@@ -349,7 +359,6 @@ export class InvoiceCreationPage {
         return processedInvoices;
     }
 
-
     async CaluculateChargesOnAdvanceScreen() {
         await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 30000 }).catch(() => { });
         await expect(
@@ -410,13 +419,10 @@ export class InvoiceCreationPage {
 
         // ✅ FINAL ASSERTION
         expect.soft(calculatedGrandTotal).toBe(uiGrandTotal);
-
     }
-
     async submitCharges() {
         await this.page.locator("//span[normalize-space()='Submit']").click();
     }
-
 
     async ChangeCustomer(customer: string, changeCustomer: string) {
         //await this.page.goto("https://prepac.logstarerp.com/voucher/voucherrequestadvance/2282")
@@ -449,5 +455,139 @@ export class InvoiceCreationPage {
         }
 
     }
+
+    async CaluculateChargesOnAdvanceScreen1() {
+
+        // ======================================================
+        // 🔹 PAGE READY
+        // ======================================================
+        await this.page.locator('.custom-loader')
+            .waitFor({ state: 'hidden', timeout: 30000 })
+            .catch(() => { });
+
+        await expect(
+            this.page.getByRole('button', { name: /Show with Knocked Off Charges/i })
+        ).toBeVisible({ timeout: 20000 });
+
+        // ======================================================
+        // 🔹 ALL TABLE ROWS
+        // ======================================================
+        const rows = this.page.locator("//table/tbody/tr[contains(@class,'k-table-row')]");
+        await rows.first().waitFor({ state: 'visible', timeout: 30000 });
+
+        const rowCount = await rows.count();
+        console.log('🔷 Total Rows:', rowCount);
+
+        // ======================================================
+        // 🔹 TEMPLATE TRACKING
+        // ======================================================
+        let templateIndex = 1;
+        let templateCalculatedTotal = 0;
+        let currentCustomerName = '';
+
+        // ======================================================
+        // 🔹 LOOP THROUGH ALL ROWS
+        // ======================================================
+        for (let i = 0; i < rowCount; i++) {
+
+            const row = rows.nth(i);
+            await row.scrollIntoViewIfNeeded();
+
+            const rowText = ((await row.textContent()) || '').trim();
+
+            // ==================================================
+            // 🔹 CUSTOMER TEMPLATE HEADER ROW
+            // ==================================================
+            if (rowText.includes('CustomerTemplate')) {
+
+                // Extract customer name cleanly
+                currentCustomerName = rowText
+                    .replace('CustomerTemplate:', '')
+                    .trim();
+
+                console.log(
+                    `\n📘 Template ${templateIndex} | Customer: ${currentCustomerName}`
+                );
+
+                // Reset total for this template
+                templateCalculatedTotal = 0;
+                continue;
+            }
+
+            const cells = row.locator('td');
+            const cellsCount = await cells.count();
+            if (cellsCount < 5) continue;
+
+            // ==================================================
+            // 🔹 READ VALUES (UNCHANGED XPATH)
+            // ==================================================
+            const charge = String((await row.locator('xpath=./td[3]').textContent())?.trim());
+            const unit = this.toNumber(await row.locator('xpath=./td[4]').textContent());
+            const rate = this.toNumber(await row.locator('xpath=./td[5]').textContent());
+            const amount = this.toNumber(await row.locator('xpath=./td[6]').textContent());
+            const discountRate = this.toNumber(await row.locator('xpath=./td[7]').textContent());
+            const discount = this.toNumber(await row.locator('xpath=./td[8]').textContent());
+            const waiver = this.toNumber(await row.locator('xpath=./td[9]').textContent());
+            const netAmount = this.toNumber(await row.locator('xpath=./td[10]').textContent());
+            const taxRate = this.toNumber(await row.locator('xpath=./td[11]').textContent());
+            const tax = this.toNumber(await row.locator('xpath=./td[12]').textContent());
+            const total = this.toNumber(await row.locator('xpath=./td[13]').textContent());
+
+            // ==================================================
+            // 🔴 TEMPLATE SUBTOTAL ROW (1930 / 4370 etc.)
+            // ==================================================
+            const isTemplateSubtotalRow =
+                unit === 0 &&
+                rate === 0 &&
+                amount === 0 &&
+                netAmount === 0 &&
+                total > 0;
+
+            if (isTemplateSubtotalRow) {
+
+                console.log(
+                    `✅ Template ${templateIndex} | Customer: ${currentCustomerName} | Total = ${total}`
+                );
+
+                expect.soft(templateCalculatedTotal).toBeCloseTo(total, 2);
+
+                templateIndex++;               // move to next template
+                templateCalculatedTotal = 0;   // reset accumulator
+                continue;
+            }
+
+            // ==================================================
+            // 🔹 SKIP ZERO / KNOCKED-OFF ROWS
+            // ==================================================
+            if (unit === 0 && rate === 0 && amount === 0 && total === 0) {
+                continue;
+            }
+
+            // ==================================================
+            // 🔹 ROW-LEVEL VALIDATIONS (BUSINESS LOGIC)
+            // ==================================================
+            // Support per-unit AND flat charges
+            if (rate > 0) {
+                const isPerUnit = amount === unit * rate;
+                const isFlat = amount === rate;
+                expect.soft(isPerUnit || isFlat).toBeTruthy();
+            }
+
+            // Robot logic → no waiver subtraction
+            const expectedNetAmount = amount - ((amount * discountRate) / 100);
+            expect.soft(netAmount).toBeCloseTo(expectedNetAmount, 2);
+
+            expect.soft(tax).toBeCloseTo((netAmount * taxRate) / 100, 2);
+            expect.soft(total).toBeCloseTo(netAmount + tax, 2);
+
+            templateCalculatedTotal += total;
+
+            console.log(
+                `✔ Template ${templateIndex} | ${currentCustomerName} | Charge=${charge} ` +
+                `Amount=${amount} Net=${netAmount} Tax=${tax} Total=${total}`
+            );
+        }
+    }
+
 
 }

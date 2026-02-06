@@ -35,9 +35,7 @@ export default defineConfig({
     viewport: null,
     headless: false,
     screenshot: 'only-on-failure',
-    launchOptions: {
-      slowMo: 500, // Delays each operation by 500 milliseconds
-    },
+
     /* Base URL to use in actions like `await page.goto('')`. */
     // baseURL: 'http://localhost:3000',
 

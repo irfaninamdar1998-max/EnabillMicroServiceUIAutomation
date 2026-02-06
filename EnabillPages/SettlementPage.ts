@@ -54,7 +54,9 @@ export class SettlementPage {
         await this.page.locator("(//kendo-button[@id='edit'])[1]").click();
         await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
         await this.page.locator("(//span[normalize-space()='Approve'])[1]").click();
+        await expect(this.page.locator("//h2[normalize-space()='Settlement Workflow']")).toBeVisible({ timeout: 7000 });
     }
+
     async CheckValidation(CreditNoteNumber: string, ExpectedCreditNote: string, ExpectedDebitNote: string) {
         //Credit Note Number
         const ActualCreditNoteNumber = await this.page.locator(`//tbody[@role='rowgroup']/tr[1]/td[text()='${CreditNoteNumber}'][1]`).innerText();
@@ -62,7 +64,7 @@ export class SettlementPage {
         await expect(ActualCreditNoteNumber).toBe(ExpectedCreditNote);
 
         //Debit Note
-        const ActualDebitNote = await this.page.locator(`//tbody[@role='rowgroup']/tr[1]/td[text()='${CreditNoteNumber}'][1]/following-sibling::td[1]`)
+        const ActualDebitNote = await this.page.locator(`//tbody[@role='rowgroup']/tr[1]/td[text()='${CreditNoteNumber}'][1]/following-sibling::td[1]`).innerText();
         console.log("Acutal Debit Note Number Is: " + ActualDebitNote);
         await expect(ActualDebitNote).toBe(ExpectedDebitNote);
 

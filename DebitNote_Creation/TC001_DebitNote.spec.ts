@@ -6,7 +6,7 @@ const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/Logi
 
 
 
-test('Verify Debit NOte is created successfully', async ({ page, }, testInfo) => {
+test('Verify Debit Note is created successfully', async ({ page, }, testInfo) => {
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);
     const CNDN = new CreditDebitPage(page);

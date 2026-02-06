@@ -2,8 +2,6 @@ import test from "@playwright/test";
 import { InvoiceCreationPage } from "../EnabillPages/InvoiceCreationPage";
 import { NavigationPage } from "../EnabillPages/NavigationPage";
 import { loginpage } from "../EnabillPages/loginpage";
-import { ReceiptCreationPage } from "../EnabillPages/Receipt";
-import { InvoiceWorkflowPage } from "../EnabillPages/InvoiceWrokflow";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
@@ -27,7 +25,7 @@ test('Verify manual invoice is created successfully', async ({ page }) => {
     await invoice.selectEventAndGoToDetails("Test Invoice Description", "Pratibha");
     await invoice.CheckCustomer("Pratibha");
     await invoice.goToInvoiceDetails();
-    await invoice.CaluculateChargesOnAdvanceScreen();
+    await invoice.CaluculateChargesOnAdvanceScreen1();
     await invoice.submitCharges();
 
     // ✅ STEP 4: NOW call invoice processing

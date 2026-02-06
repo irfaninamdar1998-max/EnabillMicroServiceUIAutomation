@@ -2,6 +2,7 @@ import { expect, Page, test, TestInfo } from "@playwright/test";
 import * as fs from 'fs';
 import * as XLSX from 'xlsx';
 import * as path from 'path';
+import { waitForVisibleOrReload } from "./CommonPage";
 
 
 
@@ -12,10 +13,13 @@ export class CreditDebitPage {
 
     readonly page: Page
 
+
     constructor(page: Page) {
         this.page = page;
 
     }
+
+
 
     async navigateToCreditDebitNotePage() {
         await this.page.getByRole('link', { name: 'Credit/Debit Note' }).click();
@@ -60,6 +64,9 @@ export class CreditDebitPage {
         await this.page.locator("//kendo-dropdownlist[@formcontrolname='CustomerID']//span[contains(text(),'Select')]").click();
         await this.page.locator("//input[@aria-label='Filter']").fill(custometname);
         await this.page.locator(`//span[contains(text(),'${custometname}')]`).click();
+
+        //Currency
+        // await this.page.locator("//kendo-dropdownlist[@formcontrolname='ROXID']//span[text()='SAR']").click();
     }
     async selectreferenceinvoice(InvoiceNumber: string) {
         await this.page.locator("//input[@placeholder='Select Reference Voucher...'] /ancestor::kendo-searchbar /following-sibling::button[@aria-label='Select']").click();
@@ -70,8 +77,25 @@ export class CreditDebitPage {
         //select reference invoice charge lines
         await this.page.getByRole('checkbox', { name: 'Select All Rows' }).click();
         await this.page.getByText('Add Reference Charge', { exact: true }).click();
-
     }
+    async verifyInvoiceNotAvailableInReferenceDropdown(invoiceNumber: string) {
+
+        // Open Reference Invoice dropdown
+        await this.page.locator(
+            "//input[@placeholder='Select Reference Voucher...']/ancestor::kendo-searchbar/following-sibling::button[@aria-label='Select']"
+        ).click();
+
+        // Locator for invoice in dropdown
+        const invoiceOption = this.page.locator(
+            `//span[starts-with(normalize-space(), '${invoiceNumber}')]`
+        );
+
+        // Assertion: Invoice should NOT be present
+        await expect(invoiceOption).toHaveCount(0);
+
+        console.log(`Invoice ${invoiceNumber} is NOT available in Reference Invoice dropdown (as expected)`);
+    }
+
 
 
     async selectchargedetailsforcredit(ChargeName: string, Description: string, Unit: string, Rate: string) {
@@ -129,15 +153,24 @@ export class CreditDebitPage {
     async approveCreditNote() {
         // Right Now the newly created debit note ios showing in second number that
         await this.page.locator("(//td[contains(text(),'CN')]/preceding-sibling::td[1])[1]").click();
+        await this.page.waitForTimeout(2000);
         //wait for loader to disappear
         await this.page.waitForSelector('.custom-loader', { state: 'hidden' });
-        const netAmountText = await this.page.getByLabel('Net Amount').inputValue();
-        const netAmount = Number(netAmountText);
-        console.log("Net Total Amount is " + netAmount);
+        const netAmountText = await this.page.locator("//label[normalize-space()='Net Amount']/kendo-textbox");
+        // ✅ Wait until value appears
+        await expect(netAmountText).not.toHaveValue('');
+
+        const netAmount = Number(await netAmountText.inputValue());
+        expect(netAmount).not.toBeNaN();
+
+        console.log("Net Amount from UI:", netAmount);
+        console.log("Stored Grand Total:", this.grandTotal);
         await expect.soft(netAmount).toBe(this.grandTotal);
+
         await this.page.getByText('Pending', { exact: true }).click();
         await this.page.getByText('Approved', { exact: true }).click();
         await this.page.locator("//span[normalize-space()='Update']").click();
+        await expect(this.page.locator("//h2[text()=' Invoice Workflow']")).toBeVisible({ timeout: 70000 });
     }
 
     async approveDebitNote() {
@@ -147,6 +180,16 @@ export class CreditDebitPage {
         await this.page.getByText('Approved', { exact: true }).click();
         await this.page.locator("//span[normalize-space()='Update']").click();
         await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
+
+        await expect(this.page.locator("//h2[text()=' Invoice Workflow']")).toBeVisible({ timeout: 7000 });
+        // const statusLocator = await this.page.locator(`((//tbody[contains(@class,'k-table-tbody')])[2]/tr) [position() =count(//td[normalize-space()='${InvoceNumber}']/ancestor::tr/preceding-sibling::tr) + 1 ] /td[normalize-space()='Approved']`);
+        // await waitForVisibleOrReload(this.page, statusLocator);
+        // const statusText = await statusLocator.innerText();
+
+        // console.log(`Invoice Status: ${statusText}`);
+        // expect(statusText).toBe('Approved');
+
+
 
     }
 
@@ -200,7 +243,9 @@ export class CreditDebitPage {
         // ✅ Get Grand Total from UI
         const grandTotalText = await this.page.getByLabel('Grand Total').inputValue();
 
+
         this.grandTotal = Number(grandTotalText);
+        console.log(`Grand Total Of Credit Note: ${this.grandTotal}`);
 
         // ✅ Final Assertion
         await expect(this.grandTotal).toBeCloseTo(calculatedTotal, 2);
@@ -296,8 +341,10 @@ export class CreditDebitPage {
         // ✅ DEFINE the locator first
         const grandTotalLocator = this.page.getByLabel('Grand Total');
 
+        await this.page.waitForTimeout(2000);
         // ✅ wait until value is populated (not empty / not zero)
         await expect(grandTotalLocator).toHaveValue(/^[1-9]/);
+
 
         // ✅ now safely read the value
         const grandTotalValue = Number(await grandTotalLocator.inputValue());
@@ -311,7 +358,7 @@ export class CreditDebitPage {
     // 1️⃣ NORMAL CHARGE VALIDATION
     // =========================================================
     async verifyNormalChargeCalculations(testInfo: TestInfo): Promise<number[]> {
-
+        await this.page.waitForTimeout(2000);
         const amounts = this.page.locator(
             "//kendo-numerictextbox[@formcontrolname='Amount']//input[@role='spinbutton']"
         );
