@@ -17,7 +17,7 @@ test('Verify manual invoice is created successfully', async ({ page }) => {
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
 
-    await navigation.chnagesite();
+    await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Manual Invoice Request");
     await invoice.navigateToInvoiceCreationPage('Manual Invoice Requests Workflow');
@@ -28,12 +28,7 @@ test('Verify manual invoice is created successfully', async ({ page }) => {
     await invoice.CaluculateChargesOnAdvanceScreen1();
     await invoice.submitCharges();
 
-    // ✅ STEP 4: NOW call invoice processing
-    const invoiceDetails = await invoice.processAllGeneratedInvoices('CommonData/Manual_shared_invoice_data.txt');
+    const invoiceDetails = await invoice.processAllGeneratedInvoices('CommonData/Manual_shared_invoice_data.txt', 'Approved');
 
-    // // 🔹 Safety check
-    // if (invoiceDetails.length === 0) {
-    //     throw new Error("No invoice data returned");
-    // }
 
 });

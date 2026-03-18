@@ -1,7 +1,6 @@
 import { expect, Page, test, TestInfo } from "@playwright/test";
 
 
-
 export class SettlementPage {
 
     referenceVouchernumber!: string;
@@ -27,19 +26,18 @@ export class SettlementPage {
         await this.page.locator("//input[@aria-label='Filter']").fill(CustomerName)
         await this.page.locator(`//span[text()='${CustomerName}']`).click();
 
-        // Currency *
+        // Currency (There are tow currency with same name so we are selecting both and then selecting first one again the gird will be loaded with correct currency if not the system is showing blank data)
         await this.page.locator("//kendo-dropdownlist[@formcontrolname='CurrencyID']//span[text()='Select']").click();
         await this.page.locator("(//span[text()='SAR'])[1]").click();
-        await expect(this.page.locator("(//b[normalize-space()='List of Pending Credit Vouchers'])[1]")).toBeVisible();
+        await expect(this.page.locator("(//b[normalize-space()='List of Pending Credit Vouchers'])[1]")).toBeVisible({ timeout: 70000 });
     }
 
     async selectCreditNote(CreditNoteNumber: string) {
         await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
+        await this.page.locator("(//button[@type='button'])[last()]").click();
         await this.page.locator(`//td[normalize-space()='${CreditNoteNumber}']`).click();
-        await expect(this.page.locator("//b[normalize-space()='List of Pending Debit Vouchers']")).toBeVisible();
-
+        await expect(this.page.locator("//b[normalize-space()='List of Pending Debit Vouchers']")).toBeVisible({ timeout: 7000 });
     }
-
     async selectInvoice_debitnoteNumber(InvoiceNumber: string) {
         await this.page.locator("//input[@id='selectAll']").dblclick()
         await this.page.locator(`//td[normalize-space()='${InvoiceNumber}']/preceding-sibling::td[1]/input`).click();

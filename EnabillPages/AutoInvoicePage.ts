@@ -6,7 +6,6 @@ import * as path from 'path';
 import { waitForVisibleOrReload } from "./CommonPage";
 
 
-
 export class AutoInvoicePage {
 
     referenceVouchernumber!: string;
@@ -41,7 +40,7 @@ export class AutoInvoicePage {
 
     async saveAutoInvoiceCreation() {
         await this.page.locator("//span[normalize-space()='Queue']").click();
-        await this.page.waitForTimeout(4000)
+        await this.page.waitForTimeout(5000)
         //await expect(this.page.locator("(//h4[normalize-space()='Auto Invoice Generated Vouchers'])[1]")).toBeVisible({ timeout: 70000 });
     }
 

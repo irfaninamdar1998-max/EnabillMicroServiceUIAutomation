@@ -20,7 +20,7 @@ test('Verify credit note creation using debit note reference invoice with full c
         loginTestData.Password,
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
-    await navigation.chnagesite();
+    await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Credit/Debit Note");
     await CNDN.navigateToCreditDebitNotePage();

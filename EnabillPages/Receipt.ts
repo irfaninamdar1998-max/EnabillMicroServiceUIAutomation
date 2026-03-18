@@ -20,11 +20,11 @@ export class ReceiptCreationPage {
         await this.page.locator(`//span[normalize-space()='${CustomerName}']`).click();
     }
 
-    async MandaroryFieldsForReceipt(ReceiptType: string, ModeOfReceipt: string, SlipNo: string, Amount: string, InstrumentNo: string) {
+    async MandaroryFieldsForReceipt(ReceiptType: string, ModeOfReceipt: string, SlipNo: string, Amount: string, InstrumentNo: string, Currency: string) {
         //DayBook
         //await this.page.locator("//input[@aria-label='Filter']").fill(DayBook);
-        await this.page.locator("//kendo-dropdownlist[@formcontrolname='DayBookID']//span[text()='Select']").click();
-        await this.page.locator("(//span[text()='TEST'])[1]").click();
+        // await this.page.locator("//kendo-dropdownlist[@formcontrolname='DayBookID']//span[text()='Select']").click();
+        // await this.page.locator("(//span[text()='TEST'])[1]").click();
         //ReceiptType
         await this.page.locator("//kendo-dropdownlist[@formcontrolname='VoucherCatID']/span[@unselectable='on']").click();
         await this.page.locator("//input[@aria-label='Filter']").fill(ReceiptType);
@@ -49,7 +49,7 @@ export class ReceiptCreationPage {
 
         //currency
         await this.page.locator("//kendo-dropdownlist[@formcontrolname='ROXID']/span").click();
-        await this.page.locator("(//span[text()='SAR'])[1]").click();
+        await this.page.locator(`(//span[text()='${Currency}'])[1]`).click();
     }
 
     async selectInvoceNumberFromFlow(InvoiceNumber: string) {

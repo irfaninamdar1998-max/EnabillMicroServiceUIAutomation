@@ -22,7 +22,7 @@ test('Verify settlement with debit and credit note', async ({ page }) => {
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
 
-    await navigation.chnagesite();
+    await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Settlement");
     await Settlement.navigateToSettlemntPage();

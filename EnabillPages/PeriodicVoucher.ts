@@ -44,7 +44,12 @@ export class PeriodicVoucher {
     }
 
     async SelectAllTrigger() {
-        await this.page.locator("//input[@class='customCheckBtn ng-star-inserted']").click();
+        const checkboxes = this.page.locator("//input[@class='customCheckBtn ng-star-inserted']");
+        const count = await checkboxes.count();
+
+        for (let i = 0; i < count; i++) {
+            await checkboxes.nth(i).click();
+        }
     }
 
     async SubmitPeriodicCharges() {

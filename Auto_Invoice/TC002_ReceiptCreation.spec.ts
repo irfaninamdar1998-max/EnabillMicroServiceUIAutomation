@@ -21,7 +21,7 @@ test('Verify settlement creation with receipt and auto-generated invoice', async
         'Navigate Login To Micriservice page1');
 
 
-    await navigation.chnagesite();
+    await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Receipt");
     await receipt.navigateToReceiptCreationPage();

@@ -21,11 +21,11 @@ test('Verify auto invoice is created successfully', async ({ page }) => {
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
 
-    await navigation.chnagesite();
+    await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Auto Invoice");
     await autoinvoice.navigateToAutoInvoicePage();
-    await autoinvoice.selectCustomerForAutoInvoice("AutoInvoiceCustomer", "Maersk");
+    await autoinvoice.selectCustomerForAutoInvoice("AutoInvoiceCustomer", "Evergreen Marine");
     await autoinvoice.selectprocessibleventForAutoInvoice();
     await autoinvoice.saveAutoInvoiceCreation();
 

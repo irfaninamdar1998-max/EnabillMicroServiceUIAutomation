@@ -6,7 +6,6 @@ import { readAllSharedInvoices } from "../utils/readSharedInvoiceData";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-
 test('Verify settlement creation using manually generated invoice with receipt', async ({ page }) => {
 
     const login = new loginpage(page);
@@ -20,16 +19,14 @@ test('Verify settlement creation using manually generated invoice with receipt',
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
 
-
-    await navigation.chnagesite();
+    await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Receipt");
     await receipt.navigateToReceiptCreationPage();
     await receipt.selectCustomeforReceiptCreation(invoiceData[0].customer_name);
-    await receipt.MandaroryFieldsForReceipt("Normal", "Cheque", "SLIP123", invoiceData[0].Amount, "INST12345");
+    await receipt.MandaroryFieldsForReceipt("Normal", "Cheque", "SLIP123", invoiceData[0].Amount, "INST12345", "USD");
     await receipt.selectInvoceNumberFromFlow(invoiceData[0].InvoiceNo);
     await receipt.saveReceiptCreation();
     await receipt.approveReceiptCreation();
     //await page.waitForTimeout(2000);
-
 });

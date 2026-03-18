@@ -1,3 +1,3 @@
-DebitNote=DN/2025/00486
-                     Amount=17.75
-                     Customer=MMJ LOGISTICS
+DebitNote=DN/2025/00059
+                     Amount=19.55
+                     Customer=RoyalStar Envecon

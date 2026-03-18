@@ -36,12 +36,18 @@ export default defineConfig({
     headless: false,
     screenshot: 'only-on-failure',
 
+
     /* Base URL to use in actions like `await page.goto('')`. */
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'retain-on-failure',
     video: 'on',
+
+    // launchOptions: {
+    //   slowMo: 500, // 1 second delay between each action
+    // },
+
   },
 
   /* Configure projects for major browsers */

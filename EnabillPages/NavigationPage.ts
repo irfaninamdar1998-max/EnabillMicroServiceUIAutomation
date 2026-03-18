@@ -10,18 +10,18 @@ export class NavigationPage {
         this.page = page;
     }
 
-
     async SearchNavigationPage(SearchNavigation: string) {
         // await this.page.getByRole("img", { name: "Enabill Logo" }).click();
         await this.page.getByRole('searchbox', { name: 'searchbar' }).fill(SearchNavigation)
         await expect.soft(this.page.getByRole('link', { name: SearchNavigation })).toBeVisible({ timeout: 60000 });
     }
-    async chnagesite() {
-        await this.page.waitForTimeout(5000);
+    async chnagesite(site: string) {
+        // await this.page.waitForTimeout(5000);
         await this.page.locator("//ng-select[contains(@placeholder,'Select Site')]//input[contains(@role,'combobox')]").click();
-        await this.page.getByText('South Terminal', { exact: true }).click();
-        await expect.soft(this.page.locator('span').filter({ hasText: 'South Terminal' }).first()).toBeVisible();
+        await this.page.getByText(site, { exact: true }).click();
+        await expect.soft(this.page.locator('span').filter({ hasText: site }).first()).toBeVisible();
         await this.page.waitForTimeout(5000);
+        //  await this.page.locator("//section[@class='carousel-section ng-tns-c3459943013-0 ng-star-inserted']//span[2]").click();
         await expect.soft(this.page.getByRole('heading', { name: 'Invoice & Receipts' })).toBeVisible();
         // await expect.soft(this.page.getByRole('heading', { name: 'Enabill Admin' })).toBeVisible();
         await expect.soft(this.page.getByRole('heading', { name: 'MIS & Reports' })).toBeVisible();

@@ -5,7 +5,6 @@ import { CreditDebitPage } from "../EnabillPages/creditDebitNotePage";
 const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
 
-
 test('Verify Debit Note is created successfully', async ({ page, }, testInfo) => {
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);
@@ -17,11 +16,11 @@ test('Verify Debit Note is created successfully', async ({ page, }, testInfo) =>
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
 
-    await navigation.chnagesite();
+    await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
-    await navigation.SearchNavigationPage("Credit/Debit Note")
-    await CNDN.navigateToCreditDebitNotePage()
-    await CNDN.selectmandarorydetailsfordebit("MMJ LOGISTICS");
+    await navigation.SearchNavigationPage("Credit/Debit Note");
+    await CNDN.navigateToCreditDebitNotePage();
+    await CNDN.selectmandarorydetailsfordebit("RoyalStar Envecon");
     await CNDN.selectchargedetailsfordebit("Handling Charges", "Handling Charges", "1", "5");
     await CNDN.selectchargedetailsfordebit("Storage Charges", "Storage Charges", "2", "6");
 

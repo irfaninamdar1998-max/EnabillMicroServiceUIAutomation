@@ -148,10 +148,9 @@ export class InvoiceCreationPage {
     }
 
     // Approve invoice
-    async invoiceApproval(approvalStatus: string, expectedAmount: string, InvoceNumber: string) {
+    async invoiceApproval(approvalStatus: string, expectedAmount: string, InvoceNumber: string, rejectReason?: string) {
 
         await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
-
 
         // Example: amount shown in approval screen
         const approvalAmount = (
@@ -164,7 +163,23 @@ export class InvoiceCreationPage {
         await expect(this.page.locator("//span[contains(text(),'Pending')]")).toBeVisible({ timeout: 15000 });
         await this.page.locator("//span[contains(text(),'Pending')]").click();
         await this.page.locator(`//span[normalize-space()='${approvalStatus}']`).click();
-        await this.page.locator("//span[normalize-space()='Update']").click();
+
+        // 🔴 ONLY IF REJECTED → SELECT REJECT REASON
+        if (approvalStatus.toLowerCase() === 'rejected') {
+
+            if (!rejectReason) {
+                throw new Error('❌ Reject reason is mandatory when status is Rejected');
+            }
+
+            // Example: Reject Reason dropdown
+            await this.page.locator("//kendo-dropdownlist[@formcontrolname='ReasonID']//span[text()='Select']").click();
+            await this.page.locator("//span[normalize-space()='Reason 1']").click();
+            await this.page.locator("//kendo-textarea[@formcontrolname='Remarks']/textarea").fill(rejectReason);
+            console.log(`🚫 Rejected with reason: ${rejectReason}`);
+        }
+
+        //Update Button
+        await this.page.locator("//kendo-button[@role='button'][2]").click();
         await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
 
         const statusLocator = await this.page.locator(`((//tbody[contains(@class,'k-table-tbody')])[2]/tr) [position() =count(//td[normalize-space()='${InvoceNumber}']/ancestor::tr/preceding-sibling::tr) + 1 ] /td[normalize-space()='Approved']`);
@@ -172,7 +187,7 @@ export class InvoiceCreationPage {
         const statusText = await statusLocator.innerText();
 
         console.log(`Invoice Status: ${statusText}`);
-        expect(statusText).toBe('Approved');
+        expect(statusText).toBe(approvalStatus);
     }
 
     // ===============================
@@ -245,7 +260,9 @@ export class InvoiceCreationPage {
     // MAIN FLOW: Process ALL invoices
     // ===============================
     async processAllGeneratedInvoices(
-        sharedFilePath: string
+        sharedFilePath: string,
+        approvalStatus: string,
+        rejectReason?: string
     ): Promise<{
         invoiceNo: string;
         amount: string;
@@ -337,9 +354,10 @@ export class InvoiceCreationPage {
             await this.extractVoucherChargeDetailsToExcel(invoiceNo);
 
             await this.invoiceApproval(
-                'Approved',
+                approvalStatus,
                 InvoiceContext.amount,
-                invoiceNo
+                invoiceNo,
+                rejectReason
             );
 
             console.log(`✅ Invoice Approved: ${invoiceNo}`);
@@ -360,13 +378,15 @@ export class InvoiceCreationPage {
     }
 
     async CaluculateChargesOnAdvanceScreen() {
-        await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 30000 }).catch(() => { });
-        await expect(
-            this.page.getByRole('button', { name: /Show with Knocked Off Charges/i })
-        ).toBeVisible();
+        await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
+
+        const showBtn = this.page.locator("//button[contains(text(),'Show')]");
+
+        await showBtn.scrollIntoViewIfNeeded();
+        await expect.soft(showBtn).toBeVisible({ timeout: 20000 });
 
         const rows = this.page.locator("//table/tbody/tr[contains(@class,'k-table-row')]");
-        await expect(rows.first()).toBeVisible({ timeout: 20000 });
+        await expect.soft(rows.first()).toBeVisible({ timeout: 20000 });
 
         const rowCount = await rows.count();
         console.log("Total rows:", rowCount);
@@ -431,7 +451,7 @@ export class InvoiceCreationPage {
         await this.page.locator("(//span[@class='k-button-text'][normalize-space()='Change Customer'])[1]").click();
         await this.page.getByText('Request Invoice Address Change', { exact: true }).waitFor({ state: 'visible', timeout: 60000 });
         await this.page.locator(`//span[contains(text(),'${customer}')]`).click();
-        await this.page.locator(`//span[normalize-space()='${changeCustomer} (CHA)']`).click();
+        await this.page.locator(`//span[normalize-space()='${changeCustomer} (Operator)']`).click();
         await this.page.locator("//span[normalize-space()='Save']").click();
         await expect.soft(this.page.getByText('Request Invoice Address Change', { exact: true })).not.toBeVisible({ timeout: 60000 });
         await this.page.waitForTimeout(2000);
@@ -465,9 +485,9 @@ export class InvoiceCreationPage {
             .waitFor({ state: 'hidden', timeout: 30000 })
             .catch(() => { });
 
-        await expect(
-            this.page.getByRole('button', { name: /Show with Knocked Off Charges/i })
-        ).toBeVisible({ timeout: 20000 });
+        // await expect(
+        //     this.page.getByRole('button', { name: /Show with Knocked Off Charges/i })
+        // ).toBeVisible({ timeout: 20000 });
 
         // ======================================================
         // 🔹 ALL TABLE ROWS

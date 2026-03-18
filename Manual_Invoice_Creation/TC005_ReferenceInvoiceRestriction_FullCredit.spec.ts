@@ -10,7 +10,7 @@ test('Verify invoice is not available in Reference Invoice dropdown after full C
 
     const login = new loginpage(page);
     const navigation = new NavigationPage(page);
-    const CNDN = new CreditDebitPage(page)
+    const CNDN = new CreditDebitPage(page);
     const invoiceData = readAllSharedInvoices('Manual_shared_invoice_data.txt');
 
     await login.UserNamePassword(
@@ -18,7 +18,7 @@ test('Verify invoice is not available in Reference Invoice dropdown after full C
         loginTestData.Password,
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
-    await navigation.chnagesite();
+    await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Credit/Debit Note");
     await CNDN.navigateToCreditDebitNotePage();
