@@ -1,6 +1,7 @@
 {
-    "username": "Irfan",
-    "Password": "Test@123",
-    "UserManagement": "User Management System",
-    "SiteSelection": "San Pedro Off-Dock"
+    "username": "irfan.inamdar",
+    "Password": "Pass@123",
+    "UserManagement": "User Entry",
+    "SiteSelection": "West Terminal",
+    "invoiceDate": "2026-05-15"
 }

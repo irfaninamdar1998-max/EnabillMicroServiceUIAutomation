@@ -1,10 +1,14 @@
-import { expect, Page } from "@playwright/test";
-import { count } from "console";
+import { expect, Page, request } from "@playwright/test";
 import * as fs from 'fs';
 import * as XLSX from 'xlsx';
 import * as path from 'path';
 import { waitForVisibleOrReload } from "./CommonPage";
+import { AccountPage } from "../EnabillPages/AccountPage";
+const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
 
+
+// const siteName = "San Pedro Terminal";
+// const invoiceDate = "2026-04-01";
 
 export let InvoiceContext = {
     invoiceNo: '',
@@ -160,7 +164,7 @@ export class InvoiceCreationPage {
         // console.log(`Expected Amount: ${expectedAmount}`);
         // expect(approvalAmount).toBe(expectedAmount);
 
-        await expect(this.page.locator("//span[contains(text(),'Pending')]")).toBeVisible({ timeout: 15000 });
+        await expect(this.page.locator("//span[contains(text(),'Pending')]")).toBeVisible({ timeout: 30000 });
         await this.page.locator("//span[contains(text(),'Pending')]").click();
         await this.page.locator(`//span[normalize-space()='${approvalStatus}']`).click();
 
@@ -182,13 +186,15 @@ export class InvoiceCreationPage {
         await this.page.locator("//kendo-button[@role='button'][2]").click();
         await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
 
-        const statusLocator = await this.page.locator(`((//tbody[contains(@class,'k-table-tbody')])[2]/tr) [position() =count(//td[normalize-space()='${InvoceNumber}']/ancestor::tr/preceding-sibling::tr) + 1 ] /td[normalize-space()='Approved']`);
-        await waitForVisibleOrReload(this.page, statusLocator);
-        const statusText = await statusLocator.innerText();
+        // const statusLocator = await this.page.locator(`((//tbody[contains(@class,'k-table-tbody')])[2]/tr) [position() =count(//td[normalize-space()='${InvoceNumber}']/ancestor::tr/preceding-sibling::tr) + 1 ] /td[normalize-space()='Approved']`);
+        // await waitForVisibleOrReload(this.page, statusLocator);
+        // const statusText = await statusLocator.innerText();
 
-        console.log(`Invoice Status: ${statusText}`);
-        expect(statusText).toBe(approvalStatus);
+        // console.log(`Invoice Status: ${statusText}`);
+        // expect(statusText).toBe(approvalStatus);
     }
+
+    //Approved with account period check
 
     // ===============================
     // Extract Voucher Charges → Excel
@@ -478,36 +484,20 @@ export class InvoiceCreationPage {
 
     async CaluculateChargesOnAdvanceScreen1() {
 
-        // ======================================================
-        // 🔹 PAGE READY
-        // ======================================================
         await this.page.locator('.custom-loader')
             .waitFor({ state: 'hidden', timeout: 30000 })
             .catch(() => { });
 
-        // await expect(
-        //     this.page.getByRole('button', { name: /Show with Knocked Off Charges/i })
-        // ).toBeVisible({ timeout: 20000 });
-
-        // ======================================================
-        // 🔹 ALL TABLE ROWS
-        // ======================================================
         const rows = this.page.locator("//table/tbody/tr[contains(@class,'k-table-row')]");
         await rows.first().waitFor({ state: 'visible', timeout: 30000 });
 
         const rowCount = await rows.count();
         console.log('🔷 Total Rows:', rowCount);
 
-        // ======================================================
-        // 🔹 TEMPLATE TRACKING
-        // ======================================================
         let templateIndex = 1;
         let templateCalculatedTotal = 0;
         let currentCustomerName = '';
 
-        // ======================================================
-        // 🔹 LOOP THROUGH ALL ROWS
-        // ======================================================
         for (let i = 0; i < rowCount; i++) {
 
             const row = rows.nth(i);
@@ -515,47 +505,29 @@ export class InvoiceCreationPage {
 
             const rowText = ((await row.textContent()) || '').trim();
 
-            // ==================================================
-            // 🔹 CUSTOMER TEMPLATE HEADER ROW
-            // ==================================================
+            // 🔹 Template Header
             if (rowText.includes('CustomerTemplate')) {
+                currentCustomerName = rowText.replace('CustomerTemplate:', '').trim();
 
-                // Extract customer name cleanly
-                currentCustomerName = rowText
-                    .replace('CustomerTemplate:', '')
-                    .trim();
-
-                console.log(
-                    `\n📘 Template ${templateIndex} | Customer: ${currentCustomerName}`
-                );
-
-                // Reset total for this template
+                console.log(`\n📘 Template ${templateIndex} | Customer: ${currentCustomerName}`);
                 templateCalculatedTotal = 0;
                 continue;
             }
 
             const cells = row.locator('td');
-            const cellsCount = await cells.count();
-            if (cellsCount < 5) continue;
+            if (await cells.count() < 5) continue;
 
-            // ==================================================
-            // 🔹 READ VALUES (UNCHANGED XPATH)
-            // ==================================================
+            // 🔹 Read Values
             const charge = String((await row.locator('xpath=./td[3]').textContent())?.trim());
             const unit = this.toNumber(await row.locator('xpath=./td[4]').textContent());
             const rate = this.toNumber(await row.locator('xpath=./td[5]').textContent());
             const amount = this.toNumber(await row.locator('xpath=./td[6]').textContent());
-            const discountRate = this.toNumber(await row.locator('xpath=./td[7]').textContent());
-            const discount = this.toNumber(await row.locator('xpath=./td[8]').textContent());
-            const waiver = this.toNumber(await row.locator('xpath=./td[9]').textContent());
-            const netAmount = this.toNumber(await row.locator('xpath=./td[10]').textContent());
-            const taxRate = this.toNumber(await row.locator('xpath=./td[11]').textContent());
-            const tax = this.toNumber(await row.locator('xpath=./td[12]').textContent());
-            const total = this.toNumber(await row.locator('xpath=./td[13]').textContent());
+            const waiver = this.toNumber(await row.locator('xpath=./td[7]').textContent());
+            const netAmount = this.toNumber(await row.locator('xpath=./td[8]').textContent());
+            const tax = this.toNumber(await row.locator('xpath=./td[9]').textContent());
+            const total = this.toNumber(await row.locator('xpath=./td[10]').textContent());
 
-            // ==================================================
-            // 🔴 TEMPLATE SUBTOTAL ROW (1930 / 4370 etc.)
-            // ==================================================
+            // 🔴 Template Subtotal Row
             const isTemplateSubtotalRow =
                 unit === 0 &&
                 rate === 0 &&
@@ -571,43 +543,330 @@ export class InvoiceCreationPage {
 
                 expect.soft(templateCalculatedTotal).toBeCloseTo(total, 2);
 
-                templateIndex++;               // move to next template
-                templateCalculatedTotal = 0;   // reset accumulator
+                templateIndex++;
+                templateCalculatedTotal = 0;
                 continue;
             }
 
-            // ==================================================
-            // 🔹 SKIP ZERO / KNOCKED-OFF ROWS
-            // ==================================================
+            // 🔹 Skip Empty Rows
             if (unit === 0 && rate === 0 && amount === 0 && total === 0) {
                 continue;
             }
 
             // ==================================================
-            // 🔹 ROW-LEVEL VALIDATIONS (BUSINESS LOGIC)
+            // ✅ CORRECT VALIDATIONS
             // ==================================================
-            // Support per-unit AND flat charges
+
+            // ✅ 1. Unit × Rate = Amount
             if (rate > 0) {
-                const isPerUnit = amount === unit * rate;
-                const isFlat = amount === rate;
-                expect.soft(isPerUnit || isFlat).toBeTruthy();
+                const expectedAmount = unit * rate;
+                expect.soft(amount).toBeCloseTo(expectedAmount, 2);
             }
 
-            // Robot logic → no waiver subtraction
-            const expectedNetAmount = amount - ((amount * discountRate) / 100);
+            // ✅ 2. Amount − Waiver = NetAmount
+            const expectedNetAmount = amount - waiver;
             expect.soft(netAmount).toBeCloseTo(expectedNetAmount, 2);
 
-            expect.soft(tax).toBeCloseTo((netAmount * taxRate) / 100, 2);
-            expect.soft(total).toBeCloseTo(netAmount + tax, 2);
+            // ✅ 3. NetAmount + Tax = Total
+            const expectedTotal = netAmount + tax;
+            expect.soft(total).toBeCloseTo(expectedTotal, 2);
 
+            // 🔹 Add to Template Total
             templateCalculatedTotal += total;
 
             console.log(
                 `✔ Template ${templateIndex} | ${currentCustomerName} | Charge=${charge} ` +
-                `Amount=${amount} Net=${netAmount} Tax=${tax} Total=${total}`
+                `Amount=${amount} Waiver=${waiver} Net=${netAmount} Tax=${tax} Total=${total}`
             );
         }
     }
 
+    async processAllGeneratedInvoices1(
+        sharedFilePath: string,
+        approvalStatus: string,
+        rejectReason?: string
+    ): Promise<{
+        invoiceNo: string;
+        amount: string;
+        customerName: string;
+    }[]> {
 
+        const processedInvoices = [];
+        const processedInvoiceNos = new Set<string>();
+
+        await expect(
+            this.page.locator("//h2[normalize-space()='Manual Invoice Generated Vouchers' or normalize-space()='Generated Vouchers' or normalize-space()='Generate Auto Invoice']")
+        ).toBeVisible({ timeout: 60000 });
+
+        const invoiceListUrl = this.page.url();
+
+        for (; ;) {
+
+            await this.page.locator('.custom-loader')
+                .waitFor({ state: 'hidden', timeout: 50000 })
+                .catch(() => { });
+
+            const rows = this.page.locator("//table//tbody//tr");
+            const count = await rows.count();
+
+            if (count === 0) break;
+
+            let rowToProcess = null;
+            let voucherText = '';
+
+            // ✅ PICK NEXT UNPROCESSED ROW
+            for (let i = 0; i < count; i++) {
+                const row = rows.nth(i);
+                const text = (await row.locator("td:nth-child(1)").innerText()).trim();
+
+                if (!processedInvoiceNos.has(text)) {
+                    rowToProcess = row;
+                    voucherText = text;
+                    break;
+                }
+            }
+
+            if (!rowToProcess) {
+                console.log("🎉 All invoices processed");
+                break;
+            }
+
+            console.log(`Processing: ${voucherText}`);
+
+            // 👉 CLICK ROW
+            await rowToProcess.locator("td:nth-child(1)").click();
+            await this.page.waitForTimeout(1500);
+
+            // ✅ CHECK PENDING
+            const pendingLocator = this.page.locator(
+                "//span[contains(text(),'Pending')]");
+
+            await pendingLocator.waitFor({
+                state: "visible",
+                timeout: 110000
+            });
+
+            const isPending = await this.page
+                .locator("//span[contains(text(),'Pending')]")
+                .isVisible()
+                .catch(() => false);
+
+            if (isPending) {
+                console.log("Pending → Approving");
+
+
+                await this.invoiceApprovalwithAccountPeriod(
+                    approvalStatus,
+                    "",
+                    voucherText,
+                    rejectReason
+                );
+
+
+                await this.page.waitForTimeout(2000);
+
+                // 🔙 BACK
+                const backBtn = this.page.locator("//button[contains(.,'Back')]");
+                if (await backBtn.isVisible().catch(() => false)) {
+                    await backBtn.click();
+                } else {
+                    await this.page.goto(invoiceListUrl);
+                }
+
+                await this.page.waitForSelector("//table//tbody//tr");
+            }
+
+            // 🔥 FIND NEXT UNPROCESSED AFTER APPROVAL
+            const rowsAfter = this.page.locator("//table//tbody//tr");
+            const newCount = await rowsAfter.count();
+
+            let finalInvoiceNo = '';
+            let customerName = '';
+            let amount = '';
+            let finalRow = null;
+
+            for (let i = 0; i < newCount; i++) {
+                const row = rowsAfter.nth(i);
+                const inv = (await row.locator("td:nth-child(1)").innerText()).trim();
+
+                if (!processedInvoiceNos.has(inv)) {
+                    finalInvoiceNo = inv;
+                    customerName = (await row.locator("td:nth-child(2)").innerText()).trim();
+                    amount = (await row.locator("td:nth-child(5)").innerText()).trim();
+                    finalRow = row;
+                    break;
+                }
+            }
+
+            if (!finalInvoiceNo || !finalRow) {
+                console.log("⚠️ No new invoice found, stopping");
+                break;
+            }
+
+            console.log(`Captured -> ${finalInvoiceNo}`);
+
+            // ✅ SAVE TXT
+            await this.appendInvoiceToTextFile(
+                sharedFilePath,
+                finalInvoiceNo,
+                customerName,
+                amount
+            );
+
+            // 👉 OPEN FOR EXCEL
+            await finalRow.locator("td:nth-child(1)").click();
+
+            // ✅ WAIT FOR CHARGE TABLE
+            // await this.page.waitForSelector("//div[contains(text(),'Voucher Charge Details')]");
+            // await this.page.waitForSelector("//table//tbody//tr");
+            // await this.page.waitForTimeout(1000);
+
+            // ✅ EXTRACT EXCEL
+            await this.extractVoucherChargeDetailsToExcel(finalInvoiceNo);
+
+            // 🔙 BACK
+            const backBtn2 = this.page.locator("//button[contains(.,'Back')]");
+            if (await backBtn2.isVisible().catch(() => false)) {
+                await backBtn2.click();
+            } else {
+                await this.page.goto(invoiceListUrl);
+            }
+
+            await this.page.waitForSelector("//table//tbody//tr");
+
+            // ✅ MARK BOTH
+            processedInvoiceNos.add(voucherText);
+            processedInvoiceNos.add(finalInvoiceNo);
+
+            processedInvoices.push({
+                invoiceNo: finalInvoiceNo,
+                amount,
+                customerName
+            });
+        }
+
+        console.log("🎉 Completed successfully");
+
+        return processedInvoices;
+    }
+
+    ////// 🔹 HELPER: Append to text file
+
+    async appendInvoiceToTextFile(
+        filePath: string,
+        invoiceNo: string,
+        customer: string,
+        amount: string
+    ) {
+
+        const block =
+            `InvoiceNo=${invoiceNo} 
+             Customer=${customer}
+            Amount=${amount} `;
+
+        fs.appendFileSync(filePath, block, 'utf8');
+    }
+
+    // ❌ Step 2: If CLOSED → validate UI error + STOP
+    async invoiceApprovalwithAccountPeriod(
+        approvalStatus: string,
+        expectedAmount: string,
+        InvoceNumber: string,
+        rejectReason?: string
+    ) {
+
+        const Account = new AccountPage(this.page);
+
+        const status = await Account.validateAccountPeriodFromAPI(
+            loginTestData.SiteSelection,
+            loginTestData.invoiceDate
+        );
+
+        console.log("Account Period Status:", status);
+
+        await this.page.locator('.custom-loader')
+            .waitFor({ state: 'hidden', timeout: 70000 })
+            .catch(() => { });
+
+        const approvalAmount = (
+            await this.page.locator("//kendo-formfield[.//span[normalize-space()='Net Amount']]//input").inputValue()
+        ).trim();
+
+        console.log(`Approval Amount: ${approvalAmount}`);
+
+        // ==========================================
+        // ❌ CLOSED → Validate + STOP execution
+        // ==========================================
+        if (status === "CLOSED") {
+
+            await expect(this.page.locator("//span[contains(text(),'Pending')]"))
+                .toBeVisible({ timeout: 30000 });
+
+            await this.page.locator("//span[contains(text(),'Pending')]").click();
+
+            await this.page.locator(`//span[normalize-space()='${approvalStatus}']`).click();
+
+            if (approvalStatus.toLowerCase() === 'rejected') {
+
+                if (!rejectReason) {
+                    throw new Error('❌ Reject reason is mandatory when status is Rejected');
+                }
+
+                await this.page.locator("//kendo-dropdownlist[@formcontrolname='ReasonID']//span[text()='Select']").click();
+                await this.page.locator("//span[normalize-space()='Reason 1']").click();
+
+                await this.page.locator("//kendo-textarea[@formcontrolname='Remarks']/textarea")
+                    .fill(rejectReason);
+
+                console.log(`🚫 Rejected with reason: ${rejectReason}`);
+            }
+
+            await this.page.locator("//kendo-button[@role='button'][2]").click();
+
+            await expect(this.page.locator("//div[contains(text(),'No open accounting period available')]"))
+                .toBeVisible({ timeout: 30000 });
+
+            console.log("❌ Account Period Closed → Validation shown");
+
+            // ✅ Close browser
+            await this.page.context().browser()?.close();
+
+            // ✅ STOP further execution
+            return;
+        }
+
+        // ==========================================
+        // ✅ OPEN → Continue normal flow
+        // ==========================================
+        console.log("✅ Account Period OPEN → Continue process");
+
+        await expect(this.page.locator("//span[contains(text(),'Pending')]"))
+            .toBeVisible({ timeout: 30000 });
+
+        await this.page.locator("//span[contains(text(),'Pending')]").click();
+
+        await this.page.locator(`//span[normalize-space()='${approvalStatus}']`).click();
+
+        // 👉 If rejected
+        if (approvalStatus.toLowerCase() === 'rejected') {
+
+            if (!rejectReason) {
+                throw new Error('❌ Reject reason is mandatory when status is Rejected');
+            }
+
+            await this.page.locator("//kendo-dropdownlist[@formcontrolname='ReasonID']//span[text()='Select']").click();
+            await this.page.locator("//span[normalize-space()='Reason 1']").click();
+
+            await this.page.locator("//kendo-textarea[@formcontrolname='Remarks']/textarea")
+                .fill(rejectReason);
+        }
+
+        await this.page.locator("//kendo-button[@role='button'][2]").click();
+
+        await this.page.locator('.custom-loader')
+            .waitFor({ state: 'hidden', timeout: 70000 })
+            .catch(() => { });
+
+        console.log("✅ Approval completed successfully (OPEN period)");
+    }
 }

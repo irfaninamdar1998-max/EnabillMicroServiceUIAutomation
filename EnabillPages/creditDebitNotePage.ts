@@ -3,6 +3,9 @@ import * as fs from 'fs';
 import * as XLSX from 'xlsx';
 import * as path from 'path';
 import { waitForVisibleOrReload } from "./CommonPage";
+import { AccountPage } from "./AccountPage";
+const loginTestData = JSON.parse(JSON.stringify(require("../EnabillTestData/LoginTestData.json")));
+
 
 
 
@@ -56,9 +59,9 @@ export class CreditDebitPage {
         await this.page.locator("(//span[@class='k-input-value-text'][normalize-space()='Select'])[1]").click();
         await this.page.locator("//span[contains(text(),'Debit Note')]").click();
 
-        // select voucher template
-        // await this.page.locator("(//span[@class='k-input-value-text'][normalize-space()='Select'])[1]").click();
-        // await this.page.locator("(//span[contains(text(),'Debit Note')])[2]").click();
+        ///select voucher template
+        await this.page.locator("(//span[@class='k-input-value-text'][normalize-space()='Select'])[1]").click();
+        await this.page.locator("(//span[contains(text(),'Debit Note')])[2]").click();
 
         // select customer
         await this.page.locator("//kendo-dropdownlist[@formcontrolname='CustomerID']//span[contains(text(),'Select')]").click();
@@ -168,7 +171,7 @@ export class CreditDebitPage {
         await this.page.getByText('Pending', { exact: true }).click();
         await this.page.getByText('Approved', { exact: true }).click();
         await this.page.locator("//span[normalize-space()='Update']").click();
-        await expect(this.page.locator("//h2[text()=' Invoice Workflow']")).toBeVisible({ timeout: 70000 });
+        await expect(this.page.locator("//h2[text()=' Invoice WorkFlow']")).toBeVisible({ timeout: 70000 });
     }
     async approveDebitNote() {
         // Right Now the newly created debit note ios showing in second number that
@@ -181,7 +184,7 @@ export class CreditDebitPage {
         await this.page.locator("//span[normalize-space()='Update']").click();
         await this.page.locator('.custom-loader').waitFor({ state: 'hidden', timeout: 70000 }).catch(() => { });
 
-        await expect(this.page.locator("//h2[text()=' Invoice Workflow']")).toBeVisible({ timeout: 7000 });
+        await expect(this.page.locator("//h2[text()=' Invoice WorkFlow']")).toBeVisible({ timeout: 7000 });
         // const statusLocator = await this.page.locator(`((//tbody[contains(@class,'k-table-tbody')])[2]/tr) [position() =count(//td[normalize-space()='${InvoceNumber}']/ancestor::tr/preceding-sibling::tr) + 1 ] /td[normalize-space()='Approved']`);
         // await waitForVisibleOrReload(this.page, statusLocator);
         // const statusText = await statusLocator.innerText();
@@ -574,6 +577,16 @@ export class CreditDebitPage {
             .waitFor({ state: 'hidden', timeout: 70000 })
             .catch(() => { });
 
+        //again navigate to credit debit screen as after approval its navigate to invoice work flow screen
+        await this.page.getByRole('searchbox', { name: 'searchbar' }).fill("Credit/Debit Note")
+        await expect.soft(this.page.locator("//a[@href='/vouch/manualcdnoteindex']")).toBeVisible({ timeout: 60000 });
+        await this.page.locator("//a[@href='/vouch/manualcdnoteindex']").click();
+        await expect.soft(this.page).toHaveTitle("Credit/Debit Note Workflow")
+
+        await this.page.locator('.custom-loader')
+            .waitFor({ state: 'hidden', timeout: 70000 })
+            .catch(() => { });
+
         await this.page.waitForSelector(
             "//table[contains(@class,'k-grid-table')]//tr[contains(@class,'k-master-row')]",
             { timeout: 60000 }
@@ -612,6 +625,7 @@ export class CreditDebitPage {
                 customer,
                 amount
             });
+            await this.page.waitForTimeout(5000);
         }
 
         // ✅ WRITE FILE ONCE (AFTER LOOP)
@@ -629,6 +643,111 @@ export class CreditDebitPage {
 
         // ✅ RETURN AFTER LOOP
         return invoices;
+    }
+
+
+
+    // ❌ Step 2: If CLOSED → validate UI error + STOP
+    async invoiceApprovalwithAccountPeriod(
+        approvalStatus: string,
+        rejectReason?: string
+    ) {
+
+        const Account = new AccountPage(this.page);
+
+        const status = await Account.validateAccountPeriodFromAPI(
+            loginTestData.SiteSelection,
+            loginTestData.invoiceDate
+        );
+
+        console.log("Account Period Status:", status);
+
+        await this.page.locator('.custom-loader')
+            .waitFor({ state: 'hidden', timeout: 70000 })
+            .catch(() => { });
+
+        await this.page.locator("//table[@role='presentation']//tbody//tr[1]//td[1]//kendo-button[@role='button']//span").click();
+
+        const approvalAmount = (
+            await this.page.locator("//kendo-formfield[.//span[normalize-space()='Net Amount']]//input").inputValue()
+        ).trim();
+
+        console.log(`Approval Amount: ${approvalAmount}`);
+
+        // ==========================================
+        // ❌ CLOSED → Validate + STOP execution
+        // ==========================================
+        if (status === "CLOSED") {
+
+            await expect(this.page.locator("//span[contains(text(),'Pending')]"))
+                .toBeVisible({ timeout: 30000 });
+
+            await this.page.locator("//span[contains(text(),'Pending')]").click();
+
+            await this.page.locator(`//span[normalize-space()='${approvalStatus}']`).click();
+
+            if (approvalStatus.toLowerCase() === 'rejected') {
+
+                if (!rejectReason) {
+                    throw new Error('❌ Reject reason is mandatory when status is Rejected');
+                }
+
+                await this.page.locator("//kendo-dropdownlist[@formcontrolname='ReasonID']//span[text()='Select']").click();
+                await this.page.locator("//span[normalize-space()='Reason 1']").click();
+
+                await this.page.locator("//kendo-textarea[@formcontrolname='Remarks']/textarea")
+                    .fill(rejectReason);
+
+                console.log(`🚫 Rejected with reason: ${rejectReason}`);
+            }
+
+            await this.page.locator("//kendo-button[@role='button'][2]").click();
+
+            await expect(this.page.locator("//div[contains(text(),'No open accounting period available')]"))
+                .toBeVisible({ timeout: 30000 });
+
+            console.log("❌ Account Period Closed → Validation shown");
+
+            // ✅ Close browser
+            await this.page.context().browser()?.close();
+            // ✅ STOP further execution
+            return;
+
+        }
+
+        // ==========================================
+        // ✅ OPEN → Continue normal flow
+        // ==========================================
+        console.log("✅ Account Period OPEN → Continue process");
+
+        await expect(this.page.locator("//span[contains(text(),'Pending')]"))
+            .toBeVisible({ timeout: 30000 });
+
+        await this.page.locator("//span[contains(text(),'Pending')]").click();
+
+        await this.page.locator(`//span[normalize-space()='${approvalStatus}']`).click();
+
+        // 👉 If rejected
+        if (approvalStatus.toLowerCase() === 'rejected') {
+
+            if (!rejectReason) {
+                throw new Error('❌ Reject reason is mandatory when status is Rejected');
+            }
+
+            await this.page.locator("//kendo-dropdownlist[@formcontrolname='ReasonID']//span[text()='Select']").click();
+            await this.page.locator("//span[normalize-space()='Reason 1']").click();
+
+            await this.page.locator("//kendo-textarea[@formcontrolname='Remarks']/textarea")
+                .fill(rejectReason);
+        }
+
+        await this.page.locator("//kendo-button[@role='button'][2]").click();
+
+        await this.page.locator('.custom-loader')
+            .waitFor({ state: 'hidden', timeout: 70000 })
+            .catch(() => { });
+
+        console.log("✅ Approval completed successfully (OPEN period)");
     }
 
 

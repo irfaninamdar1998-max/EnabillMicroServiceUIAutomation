@@ -9,7 +9,7 @@ export class ReceiptCreationPage {
     }
 
     async navigateToReceiptCreationPage() {
-        await this.page.locator("//a[@href='/voucher/receiptindex']").click();
+        await this.page.locator("//a[@href='/vouch/receiptindex']").click();
         await expect(this.page).toHaveTitle("Receipts Workflow");
         await this.page.getByRole('button', { name: 'Add' }).click();
     }

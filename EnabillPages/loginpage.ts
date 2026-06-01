@@ -10,7 +10,7 @@ export class loginpage {
     }
 
     async UserNamePassword(username: string, Password: string, getTitle: string, Measuretimefor: string) {
-        await this.page.goto('https://msdemo.logstarerp.com/usren/apppallet');
+        await this.page.goto('https://prepaclx.logstarerp.com/uen/apppallet');
         await this.page.getByPlaceholder('Username').fill(username);
         await this.page.getByPlaceholder('Password').fill(Password);
 
@@ -24,6 +24,7 @@ export class loginpage {
             async () => {
                 // Second element: Wait for expected title
                 await expect(this.page).toHaveTitle(getTitle);
+
             },
             'Login Page Load',
 

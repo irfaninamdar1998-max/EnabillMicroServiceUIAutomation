@@ -25,9 +25,9 @@ test('Verify periodic voucher is created successfully', async ({ page, }, testIn
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Manual Invoice Request");
     await invoice.navigateToInvoiceCreationPage('Manual Invoice Requests Workflow');
-    await invoice.selectCustomer("BlueWave Freight");
-    await invoice.selectEventAndGoToDetails("Test Invoice Description", "BlueWave Freight");
-    await invoice.CheckCustomer("BlueWave Freight");
+    await invoice.selectCustomer("MMJ LOGISTICS");
+    await invoice.selectEventAndGoToDetails("Test Invoice Description", "MMJ LOGISTICS");
+    await invoice.CheckCustomer("MMJ LOGISTICS");
     await periodicVoucher.ParkChargesPeriodicly();
     await invoice.goToInvoiceDetails();
     await invoice.CaluculateChargesOnAdvanceScreen1();
@@ -36,7 +36,7 @@ test('Verify periodic voucher is created successfully', async ({ page, }, testIn
 
     await navigation.SearchNavigationPage("Periodic Invoice Request");
     await periodicVoucher.navigateToPeriodicVoucher();
-    await periodicVoucher.OpenPeriodicCharges("BlueWave Freight");
+    await periodicVoucher.OpenPeriodicCharges("MMJ LOGISTICS");
     // await periodicVoucher.SearchTriggersThroughBooking("1667775555586");
     await periodicVoucher.SelectAllTrigger();
     await periodicVoucher.SubmitPeriodicCharges();

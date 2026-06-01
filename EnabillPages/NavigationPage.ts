@@ -23,9 +23,9 @@ export class NavigationPage {
         await this.page.waitForTimeout(5000);
         //  await this.page.locator("//section[@class='carousel-section ng-tns-c3459943013-0 ng-star-inserted']//span[2]").click();
         await expect.soft(this.page.getByRole('heading', { name: 'Invoice & Receipts' })).toBeVisible();
-        // await expect.soft(this.page.getByRole('heading', { name: 'Enabill Admin' })).toBeVisible();
+        await expect.soft(this.page.getByRole('heading', { name: 'Billing Admin' })).toBeVisible();
         await expect.soft(this.page.getByRole('heading', { name: 'MIS & Reports' })).toBeVisible();
-        await expect.soft(this.page.getByRole('heading', { name: 'Billing Contracts' })).toBeVisible();
+        await expect.soft(this.page.getByRole('heading', { name: 'Contract Management' })).toBeVisible();
 
     }
 
@@ -36,19 +36,19 @@ export class NavigationPage {
             this.page,
             async () => {
                 // First element: Click login button
-                await this.page.getByRole('heading', { name: 'Invoice & Receipts' }).click();
+                await this.page.getByRole('heading', { name: ' Invoice & Receipts ' }).click();
 
             },
             async () => {
                 // Second element: Wait for expected title
                 await expect(
-                    this.page.getByRole('heading', { name: 'Authorization in Progress...' })
+                    this.page.locator("//h2[text()=' Management Dashboard']")
                 ).toBeVisible({ timeout: 60000 });
 
             },
             'Check Navigation From Home To Invoce and receipting',
         );
-        await expect.soft(this.page.locator("//h2[normalize-space()='Invoice Workflow']")).toBeVisible({ timeout: 60000 });
+        await expect.soft(this.page.getByRole('heading', { name: ' Management Dashboard' })).toBeVisible({ timeout: 60000 });
         // await expect.soft(this.page.locator('app-nav-right')).toContainText(Terminal);
     }
 
@@ -57,7 +57,7 @@ export class NavigationPage {
         await this.page.getByRole('heading', { name: 'Billing Admin' }).click();
     }
     async navigatetoContract() {
-        await this.page.getByRole('heading', { name: 'Billing Contracts' }).click();
+        await this.page.getByRole('heading', { name: 'Contract Management' }).click();
 
     }
 

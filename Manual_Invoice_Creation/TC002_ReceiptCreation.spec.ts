@@ -19,12 +19,12 @@ test('Verify settlement creation using manually generated invoice with receipt',
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
 
-    await navigation.chnagesite(loginTestData.SiteSelection);
+    // await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Receipt");
     await receipt.navigateToReceiptCreationPage();
     await receipt.selectCustomeforReceiptCreation(invoiceData[0].customer_name);
-    await receipt.MandaroryFieldsForReceipt("Normal", "Cheque", "SLIP123", invoiceData[0].Amount, "INST12345", "USD");
+    await receipt.MandaroryFieldsForReceipt("Normal", "Cheque", "SLIP123", invoiceData[0].Amount, "INST12345", "XOF");
     await receipt.selectInvoceNumberFromFlow(invoiceData[0].InvoiceNo);
     await receipt.saveReceiptCreation();
     await receipt.approveReceiptCreation();

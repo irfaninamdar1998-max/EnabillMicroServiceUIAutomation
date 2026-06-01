@@ -16,12 +16,12 @@ test('Verify Debit Note is created successfully', async ({ page, }, testInfo) =>
         loginTestData.UserManagement,
         'Navigate Login To Micriservice page1');
 
-    await navigation.chnagesite(loginTestData.SiteSelection);
+    //await navigation.chnagesite(loginTestData.SiteSelection);
     await navigation.navigatetoInvoiceandReceiptservice();
     await navigation.SearchNavigationPage("Credit/Debit Note");
     await CNDN.navigateToCreditDebitNotePage();
     await CNDN.selectmandarorydetailsfordebit("RoyalStar Envecon");
-    await CNDN.selectchargedetailsfordebit("Handling Charges", "Handling Charges", "1", "5");
+    await CNDN.selectchargedetailsfordebit("HANDLING", "Handling Charges", "1", "5");
     await CNDN.selectchargedetailsfordebit("Storage Charges", "Storage Charges", "2", "6");
 
     await CNDN.verifyVAT();
@@ -29,6 +29,7 @@ test('Verify Debit Note is created successfully', async ({ page, }, testInfo) =>
     await CNDN.verifyVatCalculations(testInfo);
     await CNDN.verifyGrandTotal();
     await CNDN.saveDebitNote();
-    await CNDN.extractAndSaveDebitData("CommonData/Debit_Note_shared_data.txt")
-    await CNDN.approveDebitNote();
+    // await CNDN.extractAndSaveDebitData("CommonData/Debit_Note_shared_data.txt")
+    await CNDN.invoiceApprovalwithAccountPeriod("Approved");
+    await CNDN.extractAndSaveDebitData("CommonData/Debit_Note_shared_data.txt");
 });
